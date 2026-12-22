@@ -26,19 +26,34 @@ inline ScreenState screenState(bool scanning, uint16_t bookCount, bool searching
   return bookCount == 0 ? ScreenState::Empty : ScreenState::Library;
 }
 
-inline int moveFocus(int focus, int delta, int itemCount) {
-  if (itemCount <= 0) return -1;
-  return std::max(0, std::min(itemCount - 1, focus + delta));
+// One step through [first, itemCount), wrapping at both ends. first is -1 when the continue card can take focus.
+inline int moveFocus(int focus, int delta, int first, int itemCount) {
+  const int span = itemCount - first;
+  if (span <= 0) return first;
+  return first + ((focus - first + delta) % span + span) % span;
 }
 
-inline int scrollStart(int start, int focusedRow, int visibleRows, int rowCount) {
-  if (visibleRows <= 0 || rowCount <= 0) return 0;
-  start = std::max(0, std::min(start, std::max(0, rowCount - visibleRows)));
-  if (focusedRow < 0) return start;  // The continue card has focus.
-  focusedRow = std::min(focusedRow, rowCount - 1);
-  if (focusedRow < start) return focusedRow;
-  if (focusedRow >= start + visibleRows) return focusedRow - visibleRows + 1;
-  return start;
+// The home column (card, section line, rows) scrolls in pixels. It moves as little as it takes to show
+// [top, bottom) of the focused item. A card left as a thin sliver is scrolled out.
+inline int revealScroll(int scroll, int top, int bottom, int viewHeight, int contentHeight, int cardHeight) {
+  constexpr int MIN_CARD_SLIVER = 24;
+  const int limit = std::max(0, contentHeight - viewHeight);
+  scroll = std::min(std::max(scroll, bottom - viewHeight), top);
+  scroll = std::max(0, std::min(scroll, limit));
+  const int sliver = cardHeight - scroll;
+  if (sliver > 0 && sliver < MIN_CARD_SLIVER && cardHeight <= limit) scroll = cardHeight;
+  return scroll;
+}
+
+// Rows [first, end) that show at least one pixel. listTop is where row 0 starts in the column.
+struct RowRange {
+  int first;
+  int end;
+};
+inline RowRange rowsInView(int scroll, int viewHeight, int listTop, int rowHeight, int rowCount) {
+  const int first = std::min(rowCount, std::max(0, scroll - listTop) / rowHeight);
+  const int end = std::min(rowCount, (std::max(0, scroll + viewHeight - listTop) + rowHeight - 1) / rowHeight);
+  return {first, std::max(first, end)};
 }
 
 inline uint32_t titleHash(const char* title) {

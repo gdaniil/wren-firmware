@@ -19,7 +19,7 @@ python scripts/wren/install_fonts.py --device crosspoint.local   # over Wi-Fi, S
 ```
 
 Without the selected SD font size, the reader uses built-in Literata at the
-nearest 12, 14 or 17 pixel x-height. Each folder includes
+nearest 15, 21 or 24 pixel x-height. Each folder includes
 the source OFL license. `WrenLiterata_15.cpfont` has a 15-pixel monochrome
 x-height; the number is not a point size.
 

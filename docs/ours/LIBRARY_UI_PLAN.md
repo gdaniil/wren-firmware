@@ -52,8 +52,8 @@ Written 14 Nov 2026 on `ours` @ `21a4f446`. Builds on the reading UI module (`RE
 ## Device checklist (X3)
 
 1. Boot lands on the library: header with Wren and three tabs, continue card focused (ink), rows below.
-2. ▲/▼ move focus card → rows, holding repeats, list scrolls by rows; the card turns to an outline when a row
-   has focus.
+2. ▲/▼ move focus card → rows, holding repeats. Under the tabs everything scrolls as one column (card, "all
+   books", rows), only as far as the focused item needs; the card turns to an outline when a row has focus.
 3. Covers: first visit draws patterns, then real covers appear one by one; second visit shows them at once.
    A book without a cover keeps its pattern; the card pattern has the title plate.
 4. Row states: progress bar + %, "done" with the wren on the full bar, "new".
@@ -61,5 +61,5 @@ Written 14 Nov 2026 on `ours` @ `21a4f446`. Builds on the reading UI module (`RE
 6. Search: keyboard, matches by title or author, count in the section header, back clears.
 7. Side buttons: Down opens File Transfer, Up opens Settings; going home returns here.
 8. Empty card: "no books yet" screen, select opens File Transfer. Fresh card with books: no card, "pick a book".
-9. Four orientations: landscape hides the card while a row is focused; nothing overlaps.
+9. Four orientations: the column is cut 12 px under the tabs and above the hints; nothing overlaps them.
 10. Heap above 50 KB after repeated home ↔ reader and scrolling through a long library.

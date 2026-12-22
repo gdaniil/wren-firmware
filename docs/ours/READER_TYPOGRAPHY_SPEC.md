@@ -12,6 +12,14 @@ Gaps: Golos has no ′ ″ primes and lacks 29 rare Latin Extended-A letters (Es
 Rejected: Noto Serif (CrossPoint default, weak Cyrillic per type.today), Inter, Roboto, Fira, Source Sans, Open Sans, Merriweather, Atkinson Hyperlegible Next (zero Cyrillic glyphs), OpenDyslexic (no measured benefit).
 
 ## Modes (preset bundles; size buttons move within the mode's 5 steps)
+
+**18 Dec 2026:** Firmware Small now uses the former Standard preset in full; Standard uses the former Large preset
+in full (2.1 mm, 21 px on X3). Large keeps that preset's size table {2.1, 2.4, 2.7, 3.1, 3.5} mm and uses zero-based
+default step 1 (2.4 mm: 24 px on X3, 21 px on X4). Default steps are {1, 0, 1}; saved mode and font choices are preserved.
+Built-in Literata uses x-heights 15/21/24 px, matching the X3 mode defaults without SD fonts.
+On upgrade, previously saved size steps reset once to these defaults.
+The tables below remain unchanged because `scripts/wren/build_fonts.py` parses them.
+
 ```json
 {
   "ppi": { "X3": 259, "X4": 217 },

@@ -49,6 +49,9 @@ constexpr int CARD_H = 232;
 constexpr int SECTION_H = 40;
 constexpr int ROW_H = 112;
 constexpr int HINTS_H = 40;
+// Top of the scrolling column: everything above it stays put. The same GAP is left above the hints,
+// which is also where the "hold: menu" plate sits.
+constexpr int VIEW_TOP = CONTENT_TOP + GAP;
 constexpr int CARD_COVER_W = 132;
 constexpr int CARD_COVER_H = wren::home::CARD_THUMB_HEIGHT + 4;
 constexpr int ROW_COVER_W = 62;
@@ -129,7 +132,8 @@ void WrenHomeActivity::onEnter() {
   openIndex();
   resolveRecents();
   focus = hasContinue ? -1 : 0;
-  start = 0;
+  scroll = 0;
+  revealFocus();
   // Entered while Confirm was still held (back from the reader): its release must not open a book.
   swallowConfirm = mappedInput.isPressed(MappedInputManager::Button::Confirm);
   requestUpdate(true);
@@ -199,6 +203,9 @@ int WrenHomeActivity::listCount() const {
   const int total = index.bookCount();
   return std::max(0, total - skippedCount + pinnedCount);
 }
+
+// The sync row closes the full list; search results and the empty screen have none.
+int WrenHomeActivity::itemCount() const { return listCount() + (query.empty() && index.bookCount() > 0 ? 1 : 0); }
 
 uint16_t WrenHomeActivity::ordinalForListRow(int row) {
   if (row < 0 || row >= listCount()) return NONE;
@@ -313,9 +320,8 @@ bool WrenHomeActivity::generateOneCover(RenderLock& lock) {
     height = CARD_COVER_H - 4;
   } else {
     const int count = listCount();
-    const int visible = visibleRows();
-    for (int i = 0; i < visible && start + i < count; ++i) {
-      const int slot = start + i - rowsFirst;
+    for (int row = start; row < end && row < count; ++row) {
+      const int slot = row - rowsFirst;
       if (rowsFirst < 0 || slot < 0 || slot >= MAX_ROWS) continue;
       if (rows[slot].ordinal != NONE && rows[slot].cover == Cover::Pending) {
         book = &rows[slot];
@@ -355,26 +361,37 @@ void WrenHomeActivity::markFailed(const std::string& path) {
 
 int WrenHomeActivity::contentTop() const { return CONTENT_TOP; }
 
-bool WrenHomeActivity::cardVisible() const {
-  if (!hasContinue || !query.empty()) return false;
-  if (focus < 0) return true;
-  // Landscape: no row fits under the card, so the card steps aside while a row has focus.
-  const int rowsTopWithCard = CONTENT_TOP + GAP + CARD_H + GAP + SECTION_H;
-  return (renderer.getScreenHeight() - HINTS_H - rowsTopWithCard) / ROW_H >= 1;
-}
+bool WrenHomeActivity::hasCard() const { return hasContinue && query.empty(); }
 
-int WrenHomeActivity::rowsTop() const {
-  int y = CONTENT_TOP;
-  if (cardVisible()) y += GAP + CARD_H;
-  return y + GAP + SECTION_H;
+bool WrenHomeActivity::cardVisible() const { return hasCard() && scroll < CARD_H; }
+
+int WrenHomeActivity::sectionTop() const { return hasCard() ? CARD_H + GAP : 0; }
+
+int WrenHomeActivity::listTop() const { return sectionTop() + SECTION_H; }
+
+// Room under the tabs. Capped so the rows on screen always fit the window cache.
+int WrenHomeActivity::viewHeight() const {
+  return std::max(0, std::min((MAX_ROWS - 1) * ROW_H, renderer.getScreenHeight() - HINTS_H - GAP - VIEW_TOP));
 }
 
 int WrenHomeActivity::elementY(int element) const {
-  return element < 0 ? CONTENT_TOP + GAP : rowsTop() + (element - start) * ROW_H;
+  return VIEW_TOP - scroll + (element < 0 ? 0 : listTop() + element * ROW_H);
 }
 
-int WrenHomeActivity::visibleRows() const {
-  return std::max(0, std::min(MAX_ROWS, (renderer.getScreenHeight() - HINTS_H - rowsTop()) / ROW_H));
+void WrenHomeActivity::revealFocus() {
+  const int count = itemCount();
+  int top = 0;
+  int bottom = CARD_H;
+  if (focus >= 0) {
+    top = listTop() + focus * ROW_H;
+    bottom = top + ROW_H;
+    if (focus == 0) top = sectionTop();  // the first row brings its section line with it
+  }
+  scroll =
+      wren::home::revealScroll(scroll, top, bottom, viewHeight(), listTop() + count * ROW_H, hasCard() ? CARD_H : 0);
+  const auto range = wren::home::rowsInView(scroll, viewHeight(), listTop(), ROW_H, count);
+  start = range.first;
+  end = range.end;
 }
 
 // --- drawing --------------------------------------------------------------------------------------------------
@@ -510,6 +527,27 @@ void WrenHomeActivity::drawRow(int y, Book& book, bool focused) {
   renderer.fillRect(0, y + h, sw, 2, true);
 }
 
+void WrenHomeActivity::drawSyncRow(int y, bool focused) {
+  using namespace wren::ui;
+  const int sw = renderer.getScreenWidth();
+  const bool ink = !focused;
+  const int h = ROW_H - 2;
+  if (focused) renderer.fillRect(0, y, sw, h, true);
+  // Icon in the cover column, label on the title line: it reads as part of the list.
+  drawIcon(renderer, icons::WrenScanning, 20 + (ROW_COVER_W - 32) / 2, y + (h - 32) / 2, 1, ink);
+  const int mx = 20 + ROW_COVER_W + 16;
+  drawTextFit(renderer, G24, mx, lineTop(renderer, G24, y, h), tr(STR_WREN_LIB_SYNC), sw - 20 - mx, ink, -1);
+  renderer.fillRect(0, y + h, sw, 2, true);
+}
+
+void WrenHomeActivity::drawItem(int row) {
+  if (row == listCount()) {
+    drawSyncRow(elementY(row), focus == row);
+  } else if (Book* book = rowBook(row)) {
+    drawRow(elementY(row), *book, focus == row);
+  }
+}
+
 void WrenHomeActivity::drawEmpty(int top) {
   using namespace wren::ui;
   const int sw = renderer.getScreenWidth();
@@ -637,23 +675,14 @@ void WrenHomeActivity::drawPage() {
   if (index.bookCount() == 0) {
     drawEmpty(CONTENT_TOP);
   } else {
-    int y = CONTENT_TOP;
-    if (cardVisible()) {
-      drawCard(elementY(-1), focus < 0);
-      y += GAP + CARD_H;
-    }
-    y += GAP;
-    drawSection(y);
-    y += SECTION_H;
-    const int count = listCount();
-    const int visible = visibleRows();
-    start = wren::home::scrollStart(start, focus, visible, count);
-    for (int i = 0; i < visible && start + i < count; ++i) {
-      Book* book = rowBook(start + i);
-      if (book) drawRow(elementY(start + i), *book, focus == start + i);
-      y += ROW_H;
-    }
-    if (!anyOpened && query.empty()) drawHelp(y);
+    revealFocus();
+    const auto clip = renderer.getClipRect();
+    renderer.setClipRect(0, VIEW_TOP, renderer.getScreenWidth(), viewHeight());
+    if (cardVisible()) drawCard(elementY(-1), focus < 0);
+    drawSection(VIEW_TOP - scroll + sectionTop());
+    for (int row = start; row < end; ++row) drawItem(row);
+    renderer.setClipRect(clip[0], clip[1], clip[2], clip[3]);
+    if (!anyOpened && query.empty()) drawHelp(elementY(itemCount()));
   }
   drawHints();
   drawEdgeTabs(renderer, true, true);
@@ -661,19 +690,20 @@ void WrenHomeActivity::drawPage() {
 }
 void WrenHomeActivity::render(RenderLock&&) {
   if (generatingCover) return;
-  const bool card = cardVisible();
-  const auto visible = [this, card](int element) {
-    return element == -1 ? card : element >= start && element < start + visibleRows() && element < listCount();
-  };
+  const auto visible = [this](int element) { return element < 0 ? cardVisible() : element >= start && element < end; };
+  // The sync row has no "hold: menu" plate, so moving on or off it repaints the hints too.
   const bool partial = !firstPaint && !fullRedrawNeeded && !menuOpen && !paintedMenu &&
                        paintedLoans == renderer.frameBufferLoanCount() && paintedVisit == activityManager.visit() &&
-                       paintedOrientation == static_cast<int>(renderer.getOrientation()) && paintedStart == start &&
-                       paintedCard == card && paintedFocus != focus && visible(paintedFocus) && visible(focus);
+                       paintedOrientation == static_cast<int>(renderer.getOrientation()) && paintedScroll == scroll &&
+                       paintedFocus != focus && std::max(paintedFocus, focus) < listCount() && visible(paintedFocus) &&
+                       visible(focus);
   if (partial) {
     renderer.fillRect(0, 0, renderer.getScreenWidth(), STATUS_H, false);
     char clock[16] = {};
     halClock.formatTime(clock, sizeof(clock), false);
     wren::ui::drawMenuStatusBar(renderer, clock, powerManager.getBatteryPercentage());
+    const auto clip = renderer.getClipRect();
+    renderer.setClipRect(0, VIEW_TOP, renderer.getScreenWidth(), viewHeight());
     for (int element : {paintedFocus, focus}) {
       const int y = elementY(element);
       if (element < 0) {
@@ -681,9 +711,11 @@ void WrenHomeActivity::render(RenderLock&&) {
         drawCard(y, element == focus);
       } else {
         renderer.fillRect(0, y, renderer.getScreenWidth(), ROW_H, false);
-        if (Book* book = rowBook(element)) drawRow(y, *book, element == focus);
+        drawItem(element);
       }
     }
+    renderer.setClipRect(clip[0], clip[1], clip[2], clip[3]);
+    drawHints();  // in landscape the hints sit on the rows just repainted
     wren::ui::drawEdgeTabs(renderer, true, true);
   } else {
     drawPage();
@@ -693,9 +725,8 @@ void WrenHomeActivity::render(RenderLock&&) {
   painted = true;
   fullRedrawNeeded = false;
   paintedFocus = focus;
-  paintedStart = start;
+  paintedScroll = scroll;
   paintedMenu = menuOpen;
-  paintedCard = cardVisible();
   paintedLoans = renderer.frameBufferLoanCount();
   paintedVisit = activityManager.visit();
   paintedOrientation = static_cast<int>(renderer.getOrientation());
@@ -705,16 +736,35 @@ void WrenHomeActivity::render(RenderLock&&) {
 
 void WrenHomeActivity::move(int delta) {
   RenderLock lock(*this);
-  const int count = listCount();
+  const int count = itemCount();
   const int first = hasContinue && query.empty() ? -1 : 0;
-  const int next = std::max(first, std::min(std::max(first, count - 1), focus + delta));
+  const int next = wren::home::moveFocus(focus, delta, first, count);
   if (next == focus) return;
   focus = next;
-  start = wren::home::scrollStart(start, focus, visibleRows(), count);
+  revealFocus();
+  requestUpdate();
+}
+
+// Same effect as "rebuild library" in setup, without leaving the tab.
+void WrenHomeActivity::syncLibrary() {
+  RenderLock lock(*this);
+  library::markLibraryIndexDirty();
+  if (RECENT_BOOKS.pruneMissing()) RECENT_BOOKS.saveToFile();
+  openIndex();  // dirty: shows the scanning screen and rebuilds
+  resolveRecents();
+  failedCount = 0;  // files may have been replaced: try their covers again
+  focus = hasContinue ? -1 : 0;
+  scroll = 0;
+  revealFocus();
+  fullRedrawNeeded = true;
   requestUpdate();
 }
 
 void WrenHomeActivity::openFocused() {
+  if (query.empty() && focus == listCount()) {
+    syncLibrary();
+    return;
+  }
   std::string path;
   {
     RenderLock lock(*this);
@@ -742,7 +792,8 @@ void WrenHomeActivity::openSearch() {
     query = std::get<KeyboardResult>(result.data).text;
     applySearch();
     focus = hasContinue && query.empty() ? -1 : 0;
-    start = 0;
+    scroll = 0;
+    revealFocus();
     invalidateRows();
   });
 }
@@ -805,10 +856,11 @@ void WrenHomeActivity::deleteBook(const std::string& path, const std::string& ti
     if (!index.open(library::libraryIndexPath())) LOG_ERR("WHOME", "cannot reopen library index");
     resolveRecents();
     applySearch();
-    const int count = listCount();
+    const int count = itemCount();
     const int first = hasContinue && query.empty() ? -1 : 0;
     focus = std::max(first, std::min(focus, count - 1));
-    start = 0;
+    scroll = 0;
+    revealFocus();
   });
 }
 
@@ -871,7 +923,8 @@ void WrenHomeActivity::loop() {
       query.clear();
       applySearch();
       focus = hasContinue ? -1 : 0;
-      start = 0;
+      scroll = 0;
+      revealFocus();
       invalidateRows();
       requestUpdate();
     } else {

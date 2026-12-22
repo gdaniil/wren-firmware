@@ -27,7 +27,7 @@ def main():
     if patched == source_text or 'size << 6' in patched or 'ppem = size * 150.0 / 72.0' in patched:
         raise RuntimeError('fontconvert.py sizing changed; update this wrapper')
     ids = []
-    for xh in (12, 14, 17):
+    for xh in (15, 21, 24):
         paths = []
         for style, source_index, weight_key in (('regular', 0, 'regular'), ('bold', 0, 'bold'),
                                                 ('italic', 1, 'regular'), ('bolditalic', 1, 'bold')):

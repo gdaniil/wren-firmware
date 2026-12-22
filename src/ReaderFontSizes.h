@@ -18,9 +18,9 @@
 
 // Preserve the four legacy size choices; Wren mode and step control Wren typography.
 inline constexpr uint8_t BUILTIN_READER_POINT_SIZES[] = {12, 14, 16, 18};
-inline constexpr uint8_t BUILTIN_WREN_XHEIGHTS[] = {12, 14, 17};
-inline constexpr int BUILTIN_WREN_FONT_IDS[] = {WREN_LITERATA_12_FONT_ID, WREN_LITERATA_14_FONT_ID,
-                                                WREN_LITERATA_17_FONT_ID};
+inline constexpr uint8_t BUILTIN_WREN_XHEIGHTS[] = {15, 21, 24};
+inline constexpr int BUILTIN_WREN_FONT_IDS[] = {WREN_LITERATA_15_FONT_ID, WREN_LITERATA_21_FONT_ID,
+                                                WREN_LITERATA_24_FONT_ID};
 
 // Selects a built-in size without loading it; returns 0 for other font families.
 inline int builtinReaderFontVariant(const int fontId, const float scale) {
@@ -64,5 +64,5 @@ inline int builtinWrenFontId(const uint8_t xHeight) {
   for (size_t i = 0; i < std::size(BUILTIN_WREN_XHEIGHTS); ++i) {
     if (BUILTIN_WREN_XHEIGHTS[i] == xHeight) return BUILTIN_WREN_FONT_IDS[i];
   }
-  return WREN_LITERATA_14_FONT_ID;
+  return WREN_LITERATA_15_FONT_ID;
 }

@@ -100,29 +100,29 @@ static constexpr unsigned long kWifiDebugConnectTimeoutMs = 30000;
 static std::unique_ptr<CrossPointWebServer> debugWebServer;
 
 // Fonts
-EpdFont literata12RegularFont(&wren_literata_12_regular);
-EpdFont literata12BoldFont(&wren_literata_12_bold);
-EpdFont literata12ItalicFont(&wren_literata_12_italic);
-EpdFont literata12BoldItalicFont(&wren_literata_12_bolditalic);
-EpdFontFamily literata12FontFamily(12, &literata12RegularFont, &literata12BoldFont, &literata12ItalicFont,
-                                   &literata12BoldItalicFont,
-                                   wren::fontEmHundredths(wren::Font::Literata, 12) / 100.0f);
+EpdFont literata15RegularFont(&wren_literata_15_regular);
+EpdFont literata15BoldFont(&wren_literata_15_bold);
+EpdFont literata15ItalicFont(&wren_literata_15_italic);
+EpdFont literata15BoldItalicFont(&wren_literata_15_bolditalic);
+EpdFontFamily literata15FontFamily(15, &literata15RegularFont, &literata15BoldFont, &literata15ItalicFont,
+                                   &literata15BoldItalicFont,
+                                   wren::fontEmHundredths(wren::Font::Literata, 15) / 100.0f);
 
-EpdFont literata14RegularFont(&wren_literata_14_regular);
-EpdFont literata14BoldFont(&wren_literata_14_bold);
-EpdFont literata14ItalicFont(&wren_literata_14_italic);
-EpdFont literata14BoldItalicFont(&wren_literata_14_bolditalic);
-EpdFontFamily literata14FontFamily(14, &literata14RegularFont, &literata14BoldFont, &literata14ItalicFont,
-                                   &literata14BoldItalicFont,
-                                   wren::fontEmHundredths(wren::Font::Literata, 14) / 100.0f);
+EpdFont literata21RegularFont(&wren_literata_21_regular);
+EpdFont literata21BoldFont(&wren_literata_21_bold);
+EpdFont literata21ItalicFont(&wren_literata_21_italic);
+EpdFont literata21BoldItalicFont(&wren_literata_21_bolditalic);
+EpdFontFamily literata21FontFamily(21, &literata21RegularFont, &literata21BoldFont, &literata21ItalicFont,
+                                   &literata21BoldItalicFont,
+                                   wren::fontEmHundredths(wren::Font::Literata, 21) / 100.0f);
 
-EpdFont literata17RegularFont(&wren_literata_17_regular);
-EpdFont literata17BoldFont(&wren_literata_17_bold);
-EpdFont literata17ItalicFont(&wren_literata_17_italic);
-EpdFont literata17BoldItalicFont(&wren_literata_17_bolditalic);
-EpdFontFamily literata17FontFamily(17, &literata17RegularFont, &literata17BoldFont, &literata17ItalicFont,
-                                   &literata17BoldItalicFont,
-                                   wren::fontEmHundredths(wren::Font::Literata, 17) / 100.0f);
+EpdFont literata24RegularFont(&wren_literata_24_regular);
+EpdFont literata24BoldFont(&wren_literata_24_bold);
+EpdFont literata24ItalicFont(&wren_literata_24_italic);
+EpdFont literata24BoldItalicFont(&wren_literata_24_bolditalic);
+EpdFontFamily literata24FontFamily(24, &literata24RegularFont, &literata24BoldFont, &literata24ItalicFont,
+                                   &literata24BoldItalicFont,
+                                   wren::fontEmHundredths(wren::Font::Literata, 24) / 100.0f);
 
 EpdFont smallFont(&ubuntu_8_regular);
 EpdFontFamily smallFontFamily(8, &smallFont);
@@ -680,9 +680,9 @@ void setupDisplayAndFonts(bool seamless = false) {
   }
   fontCacheManager.setFontDecompressor(&fontDecompressor);
   renderer.setFontCacheManager(&fontCacheManager);
-  renderer.insertFont(WREN_LITERATA_12_FONT_ID, literata12FontFamily);
-  renderer.insertFont(WREN_LITERATA_14_FONT_ID, literata14FontFamily);
-  renderer.insertFont(WREN_LITERATA_17_FONT_ID, literata17FontFamily);
+  renderer.insertFont(WREN_LITERATA_15_FONT_ID, literata15FontFamily);
+  renderer.insertFont(WREN_LITERATA_21_FONT_ID, literata21FontFamily);
+  renderer.insertFont(WREN_LITERATA_24_FONT_ID, literata24FontFamily);
   renderer.insertFont(UI_10_FONT_ID, ui10FontFamily);
   renderer.insertFont(UI_12_FONT_ID, ui12FontFamily);
   renderer.insertFont(SMALL_FONT_ID, smallFontFamily);

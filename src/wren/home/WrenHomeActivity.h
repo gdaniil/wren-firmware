@@ -24,7 +24,7 @@ class WrenHomeActivity final : public Activity {
   bool isHomeActivity() const override { return true; }
 
  private:
-  // At most this many rows are ever on screen (portrait, no card: 5).
+  // At most this many rows are ever on screen, partly visible ones included (portrait: 7).
   static constexpr int MAX_ROWS = 8;
   static constexpr int MAX_FAILED = 16;
 
@@ -43,6 +43,7 @@ class WrenHomeActivity final : public Activity {
   void openIndex();
   void resolveRecents();
   int listCount() const;
+  int itemCount() const;  // books plus the sync row
   uint16_t ordinalForListRow(int row);
   bool loadBook(uint16_t ordinal, Book& out);
   Book* rowBook(int row);
@@ -57,9 +58,12 @@ class WrenHomeActivity final : public Activity {
   // Layout
   int contentTop() const;
   bool cardVisible() const;
-  int rowsTop() const;
-  int elementY(int element) const;
-  int visibleRows() const;
+  bool hasCard() const;
+  int sectionTop() const;  // column coordinates: 0 is just under the tabs, before scrolling
+  int listTop() const;
+  int viewHeight() const;
+  int elementY(int element) const;  // screen coordinates
+  void revealFocus();
 
   // Drawing
   void drawHeader() const;
@@ -67,6 +71,8 @@ class WrenHomeActivity final : public Activity {
   void drawSection(int y);
   void drawRow(int y, Book& book, bool focused);
   void drawCover(int x, int y, int w, int h, Book& book, bool ink, bool plate);
+  void drawSyncRow(int y, bool focused);
+  void drawItem(int row);
   void drawEmpty(int top);
   void drawHelp(int y);
   void drawHints();
@@ -76,6 +82,7 @@ class WrenHomeActivity final : public Activity {
 
   // Input
   void openFocused();
+  void syncLibrary();
   void openSearch();
   void openMenu();
   void menuAction();
@@ -89,9 +96,8 @@ class WrenHomeActivity final : public Activity {
   bool generatingCover = false;  // render must not touch the borrowed book
   bool fullRedrawNeeded = true;
   bool paintedMenu = false;
-  bool paintedCard = false;
   int paintedFocus = 0;
-  int paintedStart = 0;
+  int paintedScroll = 0;
   uint32_t paintedLoans = 0;
   uint32_t paintedVisit = 0;
   int paintedOrientation = 0;
@@ -114,9 +120,12 @@ class WrenHomeActivity final : public Activity {
   std::unique_ptr<uint16_t[]> matches;
   uint16_t matchCount = 0;
 
-  // Focus: -1 = continue card, 0.. = list row. start = first list row on screen.
+  // Focus: -1 = continue card, 0.. = list row. scroll = pixels the column has moved up.
   int focus = 0;
+  int scroll = 0;
+  // List rows [start, end) on screen, set by revealFocus().
   int start = 0;
+  int end = 0;
 
   // Visible window cache, keyed by list row.
   Book rows[MAX_ROWS];

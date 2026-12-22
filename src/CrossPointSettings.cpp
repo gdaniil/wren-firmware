@@ -31,6 +31,7 @@ namespace {
 // Stack buffer for "<key>_obf" key construction — avoids a std::string
 // allocation per obfuscated setting on every save and load.
 constexpr size_t OBF_KEY_BUF = 64;
+constexpr int WREN_SIZE_VERSION = 2;
 
 // Null-terminated copy into a fixed-size settings field.
 void copyToField(char* dest, const char* src, const size_t maxLen) {
@@ -140,6 +141,7 @@ void CrossPointSettings::toJson(JsonDocument& doc) const {
   doc["paragraphAlignment"] = paragraphAlignment;
   doc["wrenAlignmentExplicit"] = wrenAlignmentExplicit;
   doc["wrenMode"] = wrenMode;
+  doc["wrenSizeVersion"] = WREN_SIZE_VERSION;
   for (size_t i = 0; i < 3; ++i) {
     doc["wrenStep"][i] = wrenStep[i];
     doc["wrenFont"][i] = wrenFont[i];
@@ -226,8 +228,10 @@ bool CrossPointSettings::fromJson(JsonVariantConst doc) {
     }
   };
   loadWrenValue(doc["wrenMode"], wrenMode, 3);
+  const bool migrateWrenSize = (doc["wrenSizeVersion"] | 0) < WREN_SIZE_VERSION;
+  if (migrateWrenSize) needsResave = true;
   for (size_t i = 0; i < 3; ++i) {
-    loadWrenValue(doc["wrenStep"][i], wrenStep[i], 5);
+    if (!migrateWrenSize) loadWrenValue(doc["wrenStep"][i], wrenStep[i], 5);
     loadWrenValue(doc["wrenFont"][i], wrenFont[i], 3);
   }
 
