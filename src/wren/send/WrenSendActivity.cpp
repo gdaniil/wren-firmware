@@ -209,7 +209,7 @@ void WrenSendActivity::startServer() {
                      mappedInput.wasPressed(MappedInputManager::Button::Back) || mappedInput.wasHomeGesture();
     return leaveRequested;
   });
-  webServer->begin();
+  webServer->begin(renderer);
   if (!webServer->isRunning()) {
     LOG_ERR("SEND", "Transfer server failed");
     fail(apMode ? Failure::Hotspot : Failure::Server);
