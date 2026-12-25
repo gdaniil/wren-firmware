@@ -874,7 +874,12 @@ if compress:
         (0x0100, 0x017F),   # Latin Extended-A
         (0x0180, 0x024F),   # Latin Extended-B
         (0x0300, 0x036F),   # Combining Diacritical Marks
-        (0x0400, 0x04FF),   # Cyrillic
+        # Russian and Ukrainian text needs only the first and third Cyrillic
+        # groups, which keeps the decompression buffer small.
+        (0x0400, 0x045F),   # Cyrillic: Russian, Ukrainian, Belarusian, Serbian
+        (0x0460, 0x048F),   # Cyrillic: historic letters
+        (0x0490, 0x0491),   # Cyrillic: Ukrainian ghe with upturn
+        (0x0492, 0x04FF),   # Cyrillic: other languages
         (0x1EA0, 0x1EF9),   # Vietnamese Extended
         (0x2000, 0x206F),   # General Punctuation
         (0x2070, 0x209F),   # Superscripts & Subscripts

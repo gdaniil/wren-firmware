@@ -19,13 +19,14 @@ settings, more care in each one.
 ## What's different
 
 **Books, ready to read.** Good type and spacing are set before you open a book.
-Literata, Golos and Bitter, sized for small e-ink screens, with hyphenation and
-real chapter headings.
+Literata, Golos and Bitter, sized for small e-ink screens, with real chapter
+headings and hyphenation for English, Russian and Ukrainian.
 
 **Your library is home.** Turn the reader on and your current book is on top, the rest
 of the shelf below. Send and setup are one tab away.
 
-**Fewer settings.** Font, size, alignment, orientation. That's it.
+**Fewer settings.** Font, size, alignment, orientation. That's it. Bluetooth page turners are
+not supported.
 
 **Send books your way.** Wi-Fi, hotspot, Calibre or the SD card. The apps you already
 use with CrossPoint keep working: Send to X4, CrossPoint Sync and the built-in web page.

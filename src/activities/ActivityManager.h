@@ -12,7 +12,6 @@
 
 #include "GfxRenderer.h"
 #include "MappedInputManager.h"
-#include "settings/SettingsSection.h"
 #include "util/ScreenshotInfo.h"
 
 class Activity;    // forward declaration
@@ -87,8 +86,7 @@ class ActivityManager {
   void goToFileTransfer();
   void goToJoinNetwork();  // File Transfer straight into Join Network (post heap-defrag reboot)
   void goToUsbDrive();
-  // openSection jumps straight into one group (End = the section list).
-  void goToSettings(SettingsSection openSection = SettingsSection::End);
+  void goToSettings();
   void goToFileBrowser(std::string path = {});
   void goToLibrary();
   void goToBrowser();

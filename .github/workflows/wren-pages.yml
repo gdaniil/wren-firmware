@@ -63,20 +63,21 @@ jobs:
           # mid-build ("No module named 'SCons.Tool.FortranCommon'"). Keep the penv
           # core on the same version as the outer core installed above.
           # See https://github.com/pioarduino/platform-espressif32/issues/529
-          pio pkg install -e default
+          pio pkg install -e gh_release_rc
           uv pip install --python ~/.platformio/penv/bin/python "pioarduino==6.1.19"
           ~/.platformio/penv/bin/pio --version
 
       - name: Build firmware
-        run: pio run -e default -e x4c -e x4pro
+        # The rc profiles are release builds whose version carries the commit.
+        run: CROSSPOINT_RC_HASH="${GITHUB_SHA::7}" pio run -e gh_release_rc -e x4c-gh_release_rc -e x4pro-gh_release_rc
 
       # GPLv3 firmware: publish notices and source references beside each binary.
       - name: Collect firmware licenses
         run: |
           mkdir -p _licenses
-          python scripts/build_release_license.py --env default --output _licenses/LICENSE-firmware.txt
-          python scripts/build_release_license.py --env x4c --output _licenses/LICENSE-firmware-x4c.txt
-          python scripts/build_release_license.py --env x4pro --output _licenses/LICENSE-firmware-x4pro.txt
+          python scripts/build_release_license.py --env gh_release_rc --output _licenses/LICENSE-firmware.txt
+          python scripts/build_release_license.py --env x4c-gh_release_rc --output _licenses/LICENSE-firmware-x4c.txt
+          python scripts/build_release_license.py --env x4pro-gh_release_rc --output _licenses/LICENSE-firmware-x4pro.txt
 
       - name: Cache reading fonts
         id: fonts-cache
@@ -111,9 +112,9 @@ jobs:
           import zipfile
           site = pathlib.Path('_site')
           shutil.copytree('web-flasher', site, ignore=shutil.ignore_patterns('_ref', 'test'))
-          shutil.copyfile('.pio/build/default/firmware.bin', site / 'firmware.bin')
-          shutil.copyfile('.pio/build/x4c/firmware.bin', site / 'firmware-x4c.bin')
-          shutil.copyfile('.pio/build/x4pro/firmware.bin', site / 'firmware-x4pro.bin')
+          shutil.copyfile('.pio/build/gh_release_rc/firmware.bin', site / 'firmware.bin')
+          shutil.copyfile('.pio/build/x4c-gh_release_rc/firmware.bin', site / 'firmware-x4c.bin')
+          shutil.copyfile('.pio/build/x4pro-gh_release_rc/firmware.bin', site / 'firmware-x4pro.bin')
           for path in pathlib.Path('_licenses').glob('LICENSE-firmware*.txt'):
               shutil.copyfile(path, site / path.name)
           shutil.copyfile('licenses/Apache-2.0.txt', site / 'LICENSE-Apache-2.0.txt')
@@ -132,7 +133,7 @@ jobs:
               'sha': sha,
               'short_sha': sha[:7],
               'built_at': datetime.datetime.now(datetime.timezone.utc).isoformat(),
-              'envs': ['default', 'x4c', 'x4pro'],
+              'envs': ['gh_release_rc', 'x4c-gh_release_rc', 'x4pro-gh_release_rc'],
               'fonts_bytes': (site / 'wren-fonts.zip').stat().st_size,
               'source_url': f"{os.environ['GITHUB_SERVER_URL']}/{os.environ['GITHUB_REPOSITORY']}/tree/{sha}",
           }) + '\n')

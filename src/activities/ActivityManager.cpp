@@ -30,7 +30,6 @@
 #include "reader/ReaderActivity.h"
 #include "reader/RemoteTurnGate.h"
 #include "settings/OpdsServerListActivity.h"
-#include "settings/SettingsListActivity.h"
 #include "util/BmpViewerActivity.h"
 #include "util/FrontlightPanelActivity.h"
 #include "util/FullScreenMessageActivity.h"
@@ -308,18 +307,14 @@ void ActivityManager::goToUsbDrive() {
 #endif
 }
 
-void ActivityManager::goToSettings(const SettingsSection openSection) {
-  if (openSection == SettingsSection::End) {
-    // ActivityManager owns the setup root until replacement or sleep.
-    auto setup = makeUniqueNoThrow<WrenSetupActivity>(renderer, mappedInput);
-    if (!setup) {
-      LOG_ERR("ACT", "OOM: setup activity");
-      return;
-    }
-    replaceActivity(std::move(setup));
+void ActivityManager::goToSettings() {
+  // ActivityManager owns the setup root until replacement or sleep.
+  auto setup = makeUniqueNoThrow<WrenSetupActivity>(renderer, mappedInput);
+  if (!setup) {
+    LOG_ERR("ACT", "OOM: setup activity");
     return;
   }
-  replaceActivity(std::make_unique<SettingsListActivity>(renderer, mappedInput, openSection));
+  replaceActivity(std::move(setup));
 }
 
 void ActivityManager::goToFileBrowser(std::string path) {

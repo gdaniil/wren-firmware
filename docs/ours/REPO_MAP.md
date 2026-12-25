@@ -37,19 +37,30 @@ A theme is two things: a `BaseTheme` subclass (drawing) and a `ThemeMetrics` con
 
 - `freeink-sdk/` (submodule, hardware layer). Pin the revision, do not edit.
 - `lib/hal/`, board profiles, `platformio.ini` env flags, `board_upload.offset_address = 0x10000` (`platformio.ini:36`).
-- `src/network/` and `docs/webserver-endpoints.md` (see 6).
+- `src/network/` and `docs/webserver-endpoints.md` (see 7).
 - Generated files: `lib/EpdFont/builtinFonts/*`, `src/network/html/**/*.generated.h`, `lib/I18n/I18nKeys.h`, hyphenation tries.
 - `lib/Epub`, cache formats (`docs/file-formats.md`), reader internals.
 
 ## 5. Fonts, Cyrillic, screenshots
 
-- Built-ins: Literata 12/14/17 px x-height (reader) and Ubuntu 8/10/12 (UI), registered at `src/main.cpp:78-97` and `:529-530`; ids in `src/fontIds.h`.
+- Built-ins: Literata 15/21/24 px x-height (reader) and Ubuntu 8/10/12 (UI), registered in `src/main.cpp` (`renderer.insertFont`). Literata ids are in `src/wren/typography/BuiltinLiterataIds.h`, the others in `src/fontIds.h`. Build Literata with `scripts/wren/build_builtin_literata.py`.
+- `fontconvert.py` packs built-in Cyrillic as four glyph groups. The reader unpacks one group at a time, so Russian and Ukrainian text needs at most 27 KB in one block instead of 65 KB.
 - **Cyrillic is in the built-ins.** `fontconvert.py:87-89` exports U+0400-04FF. Noto fallback glyphs provide missing Literata coverage, while the Ubuntu headers also carry the range (`{0x400, 0x4FF, ...}`). That range holds ґ є і ї (U+0490-0491, 0404, 0456, 0457). Checked on three font files only; **the remaining weights are unverified**. Whether glyphs render correctly, and hyphenation for ru/uk, needs the device.
 - SD-card fonts (`.cpfont`, TTF/OTF on PSRAM boards only): `docs/sd-card-fonts.md`.
 - Screenshots: power + down buttons (`src/main.cpp:921-930`, also `EpubReaderActivity.cpp:1989`) write a 1-bit BMP to `/screenshots/` on the SD card (`ScreenshotUtil.cpp:81-203`). **Needs a device with an SD card; there is no host rendering path.**
 - Without a device: the SDK already has a host renderer. `freeink-sdk/libs/ui/FreeInkUI/tools/builder/server.py` serves a local page (`127.0.0.1:8088`) that compiles a screen against the real `DisplayTarget` and returns SVG (`freeink-sdk/docs/freeink-ui.md:352-366`). `tools/render_gallery.sh` does the same for the component gallery into `docs/images/`. Both use the SDK's own compact font and default tokens (`render_gallery.cpp:7-10`), **not our theme metrics or the firmware fonts**. A harness that feeds our `ThemeMetrics` and the Ubuntu UI font into the same renderer is small new work (**unverified, not tried**). The firmware-side `FreeInkUI` host tests (`test/host/run.sh`) only check, they do not draw.
 
-## 6. Frozen API surface (app compatibility)
+## 6. Left out of the build
+
+The sources stay so CrossPoint merges remain easy. The linker drops what nothing calls.
+
+- Upstream settings screens: `ActivityManager::goToSettings()` opens only `WrenSetupActivity`.
+- Bluetooth page turner: `platformio.ini` does not set `FREEINK_CAP_BLE_HID_HOST` or add NimBLE, so `lib/BlePageTurner` uses `NoRadio.cpp`.
+- Hyphenation other than English, Russian and Ukrainian: `lib/Epub/Epub/hyphenation/LanguageRegistry.cpp`. After changing the list, raise `SECTION_FILE_VERSION`.
+
+The web installer gets release builds (`gh_release_rc`, `x4c-gh_release_rc`, `x4pro-gh_release_rc`). Local `default`, `x4c` and `x4pro` builds keep debug logs and serial test commands.
+
+## 7. Frozen API surface (app compatibility)
 
 Do not remove or rename; new optional fields are fine.
 

@@ -394,6 +394,8 @@ void resetForTests() {
 void begin(const Host& h, Config& c) {
   host = &h;
   config = &c;
+  // Without a radio a saved opt-in would only be refused, and a refusal parks the book's background work.
+  if (!port::compiledIn()) c.enabled = 0;
 }
 
 void requestConnect() { connectRequested = true; }

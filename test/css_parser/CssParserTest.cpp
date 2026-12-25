@@ -297,6 +297,42 @@ TEST_F(CssParserTest, CacheHydrationRejectsInvalidStyleEnumBytes) {
   }
 }
 
+TEST_F(CssParserTest, ParsesNumberForms) {
+  CssParser parser(cachePath());
+  ASSERT_EQ(loadCss(parser,
+                    ".plain { text-indent: 12px; }\n"
+                    ".point { text-indent: .5em; }\n"
+                    ".plus { text-indent: +1.25em; }\n"
+                    ".minus { text-indent: -2.75em; }\n"
+                    ".digits { text-indent: 33.33333333333333333333333333333333333333333333px; }\n"
+                    ".w600 { font-weight: 600; }\n"
+                    ".w700 { font-weight: 700; }\n"),
+            CssParser::ParseResult::Complete);
+
+  const auto indent = [&](const char* cls) { return parser.resolveStyle("p", cls).textIndent.value; };
+  EXPECT_EQ(indent("plain"), 12.0f);
+  EXPECT_EQ(indent("point"), 0.5f);
+  EXPECT_EQ(indent("plus"), 1.25f);
+  EXPECT_EQ(indent("minus"), -2.75f);
+  EXPECT_NEAR(indent("digits"), 33.333333f, 1e-4f);
+  EXPECT_EQ(parser.resolveStyle("p", "w600").fontWeight, CssFontWeight::Normal);
+  EXPECT_EQ(parser.resolveStyle("p", "w700").fontWeight, CssFontWeight::Bold);
+}
+
+TEST_F(CssParserTest, RejectsMalformedNumbers) {
+  CssParser parser(cachePath());
+  const std::string huge(60, '9');
+  ASSERT_EQ(loadCss(parser,
+                    ".sign { font-size: -px; }\n.dot { font-size: .px; }\n.dots { font-size: 1.2.3px; }\n"
+                    ".signs { font-size: +-1px; }\n.inner { font-size: 1-2px; }\n"
+                    ".huge { font-size: " +
+                        huge + "px; }\n.word { font-size: infpx; }\n"),
+            CssParser::ParseResult::Complete);
+  for (const char* cls : {"sign", "dot", "dots", "signs", "inner", "huge", "word"}) {
+    EXPECT_FALSE(parser.resolveStyle("p", cls).hasFontSize()) << cls;
+  }
+}
+
 TEST_F(CssParserTest, ParsesFontSizeUnitsAndKeywords) {
   CssParser parser(cachePath());
   ASSERT_EQ(loadCss(parser,

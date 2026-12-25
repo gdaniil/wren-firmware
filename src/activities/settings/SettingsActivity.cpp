@@ -438,7 +438,7 @@ void SettingsActivity::toggleSelectedSetting() {
           // Unlike the onExit() teardowns, this runs from the loop task with
           // no lock held; the restart popup paints straight to the panel.
           RenderLock lock;
-          silentRestartToSettings();
+          silentRestart();
         });
         break;
       }

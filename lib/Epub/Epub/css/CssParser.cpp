@@ -7,7 +7,6 @@
 #include <algorithm>
 #include <array>
 #include <cctype>
-#include <charconv>
 #include <cmath>
 #include <cstring>
 #include <string_view>
@@ -264,17 +263,32 @@ uint32_t firstFontFamily(const std::string_view value) {
   return CssParser::hashFontFamily(name);
 }
 
-// Parse the entirety of s as a number into `out`. Accepts an optional leading
-// '+' (which std::from_chars rejects by spec) so callers can pass CSS-style
-// signed numbers without manual trimming. Returns false on empty input, a
-// non-numeric suffix, or any from_chars error.
-template <typename T>
-bool tryParseNumber(std::string_view s, T& out) {
-  const char* begin = s.data();
-  const char* end = s.data() + s.size();
-  if (begin < end && *begin == '+') ++begin;
-  const auto r = std::from_chars(begin, end, out);
-  return r.ec == std::errc{} && r.ptr == end;
+// Parse the entirety of s as a decimal number with an optional sign. Returns
+// false on empty input, any other character (exponents included), or overflow.
+// std::from_chars<float> would add about 20 KB of flash.
+bool tryParseNumber(std::string_view s, float& out) {
+  const bool negative = !s.empty() && s.front() == '-';
+  if (negative || (!s.empty() && s.front() == '+')) s.remove_prefix(1);
+  float digits = 0;
+  float scale = 1;
+  bool anyDigit = false;
+  bool afterPoint = false;
+  for (const char c : s) {
+    if (c == '.' && !afterPoint) {
+      afterPoint = true;
+      continue;
+    }
+    if (c < '0' || c > '9') return false;
+    anyDigit = true;
+    if (afterPoint) {
+      if (scale >= 1e6f) continue;  // Later digits are too small to matter.
+      scale *= 10;
+    }
+    digits = digits * 10 + static_cast<float>(c - '0');
+  }
+  if (!anyDigit || !std::isfinite(digits)) return false;
+  out = (negative ? -digits : digits) / scale;
+  return true;
 }
 
 // Collect up to 4 whitespace-separated tokens for a CSS edge-value shorthand
@@ -854,7 +868,7 @@ CssFontWeight CssParser::interpretFontWeight(std::string_view val) {
   // Numeric values: 100-900
   // CSS spec: 400 = normal, 700 = bold
   // We use: 0-400 = normal, 700+ = bold, 500-600 = normal (conservative)
-  long numericWeight = 0;
+  float numericWeight = 0;
   if (tryParseNumber(val, numericWeight)) {
     return numericWeight >= 700 ? CssFontWeight::Bold : CssFontWeight::Normal;
   }

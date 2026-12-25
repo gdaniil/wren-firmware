@@ -91,6 +91,10 @@ if (parsedSize != fileSize) {
 
 ## `section.bin`
 
+### Version 83 (Wren fork)
+
+Binary layout unchanged from Version 82. Invalidates cached line breaks because only English, Russian and Ukrainian are hyphenated now. Section caches rebuild; saved progress is kept.
+
 ### Version 82 (Wren fork)
 
 The upstream v80 header gains the Wren fields after `wordSpacingPercent`: four uint16 values (font em, line pitch, paragraph indent and paragraph spacing), then five uint8 hyphenation values, followed by `publisherFonts`. Section caches rebuild; saved progress is kept.

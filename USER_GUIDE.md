@@ -1,5 +1,9 @@
 # CrossPoint User Guide
 
+> [!NOTE]
+> This is the guide for CrossPoint Reader, the firmware Wren is based on. Wren has its own home, reader and setup
+> screens. It has no Bluetooth page turner support and hyphenates only English, Russian and Ukrainian.
+
 Welcome to the **CrossPoint** firmware. This guide outlines the hardware controls, navigation, and reading features of the device.
 
 - [CrossPoint User Guide](#crosspoint-user-guide)

@@ -67,7 +67,7 @@ All lowercase. Headlines max 22 characters, sublines max 70. No em dashes. Hero 
 ## Notes
 
 - Calibre: found in the repo. "calibre wireless" is a row in the send menu (`src/wren/send/SendState.h`, `docs/ours/briefs/N1_SEND.md`); it uses the upstream Calibre screen. Claim kept. I did not run it on a device.
-- "same as crosspoint" for transfer is true for the built-in web page and the existing apps (Send to X4, CrossPoint Sync) per the project brief. Android apps are early; not named in copy. The hotspot differs: it is named `wren-xxxx` and open (REPO_MAP section 6), so the copy says "hotspot" and nothing about its name.
+- "same as crosspoint" for transfer is true for the built-in web page and the existing apps (Send to X4, CrossPoint Sync) per the project brief. Android apps are early; not named in copy. The hotspot differs: it is named `wren-xxxx` and open (REPO_MAP section 7), so the copy says "hotspot" and nothing about its name.
 - Dropped: "99% of the time" (no data); "optimized" (no measured claim); "ready to read!" exclamation.
 - Settings list (font, size, alignment, orientation): the setup plan lists reader and display sections, but I did not verify the exact four items on screen. Check against the screenshot before shipping.
 - Feature 1: "chapter 1 of Moby-Dick" screenshot and "set before you open a book" rest on the typography spec (Literata, Golos, Bitter). Not tested on a device.

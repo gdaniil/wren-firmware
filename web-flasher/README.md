@@ -78,7 +78,8 @@ they never request a serial port. Hardware checks belong to the human: keep a
 stock backup made with esptool, confirm wrong hardware/layout fails, then verify
 installation, manual restart and reading on each selected model.
 
-`wren-pages.yml` builds `default`, `x4c`, and `x4pro`, tests this code, and uploads the static site
+`wren-pages.yml` builds `gh_release_rc`, `x4c-gh_release_rc`, and `x4pro-gh_release_rc` with the commit in
+`CROSSPOINT_RC_HASH`, tests this code, and uploads the static site
 with its firmware and build metadata on pushes to `ours` except docs-only changes.
 It also builds the reading fonts (`scripts/wren/build_fonts.py --weights measured`, cached on the
 font scripts) and publishes them as `wren-fonts.zip` with `fonts/<Family>/` at the archive root,
