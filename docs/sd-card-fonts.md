@@ -322,7 +322,7 @@ The selected mode uses its `WrenLiterata`, `WrenGolos`, or `WrenBitter` SD font
 when the exact required x-height file is available.
 For example, use `/.fonts/WrenLiterata/WrenLiterata_14.cpfont`. These filename
 numbers are x-height pixels. When the selected Wren size is unavailable,
-built-in Literata uses the nearest 12, 14 or 17 pixel
+built-in Literata uses the nearest 15, 21 or 24 pixel
 x-height. Wren layout uses that actual size.
 
 Wren controls margins, line pitch and paragraphs. Small and standard modes use a
@@ -339,8 +339,8 @@ the same grid origin. Wren uses left alignment by default. Choosing an alignment
 explicitly overrides it; Justified also enables hyphenation. A saved non-justified
 alignment is retained. Older saved Justified values cannot distinguish the old
 default from an explicit choice; select Justified again to record the override.
-Hyphenation uses the book's language, with no discretionary hyphen at paragraph
-or page ends. Wren uses greedy wrapping without widow/orphan line movement.
+Hyphenation works for English, Russian and Ukrainian, chosen by the book's language,
+with no discretionary hyphen at paragraph or page ends. Wren uses greedy wrapping without widow/orphan line movement.
 
 Font builds also generate `src/wren/typography/WrenFontMetrics.generated.h`.
 Keep that header with the matching Wren font build: it supplies exact em sizes,

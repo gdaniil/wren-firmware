@@ -9,8 +9,8 @@ Delete file). Copies: `docs/ours/design/setup/`. Briefs: `briefs/S1_SETUP.md`, `
   `WrenSetupSystemActivity`, `WrenFilesActivity`, `SetupState.h`, `FilesState.h`, `SetupUi.h`.
 - `src/wren/ui/WrenDeleteDialog`: used by Files and by the library book menu.
 - `WrenChrome`: `Marker::Toggle`, `drawTabHeader` (shared with home). Icons Folder, BookFile, ImageFile.
-- `ActivityManager::goToSettings()` without a section opens Wren setup; with a section, upstream settings.
-- `src/wren/WrenVersion.h`: `0.1.0`.
+- `ActivityManager::goToSettings()` opens Wren setup. Nothing opens the upstream `SettingsListActivity` or `SettingsActivity`.
+- `src/wren/WrenVersion.h`: the version shown on the boot and system screens (`0.2.0`).
 
 ## Decisions
 

@@ -8,6 +8,7 @@ What ran on which reader. One entry per test session. We own one reader: an Xtei
 
 ## Not tested on hardware
 
+- Wren 0.2.0 (25 Dec 2026): not run on any reader yet.
 - Xteink X4 (ESP32-C3): builds, never run.
 - Xteink X4 Classic (ESP32-S3): builds, never run.
 - Xteink X4 Pro (ESP32-S3): builds, never run.

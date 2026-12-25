@@ -1,2 +1,2 @@
 #pragma once
-constexpr const char* WREN_VERSION = "0.1.0";
+constexpr const char* WREN_VERSION = "0.2.0";
